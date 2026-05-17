@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Akhil — Job Application Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f1f5f9;color:#1e293b;min-height:100vh}
+.header{background:#1e3a5f;color:white;padding:1.25rem 2rem;position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center}
+.header h1{font-size:1.2rem;font-weight:600}
+.header p{font-size:.8rem;color:#94a3b8;margin-top:2px}
+.export-btn{font-size:12px;padding:6px 14px;border-radius:7px;border:0.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:white;cursor:pointer}
+.export-btn:hover{background:rgba(255,255,255,.2)}
+.wrap{max-width:1100px;margin:0 auto;padding:1.5rem 1rem}
+.top-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:1.25rem}
+.metric{background:white;border-radius:10px;border:0.5px solid #e2e8f0;padding:.875rem 1rem;text-align:center}
+.metric-val{font-size:24px;font-weight:600}
+.metric-lbl{font-size:11px;color:#64748b;margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.m-total .metric-val{color:#1e3a5f}
+.m-applied .metric-val{color:#2563eb}
+.m-interview .metric-val{color:#d97706}
+.m-offer .metric-val{color:#16a34a}
+.m-rejected .metric-val{color:#dc2626}
+.section{background:white;border:0.5px solid #e2e8f0;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.section-title{font-size:15px;font-weight:600;color:#1e293b;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.section-title i{color:#1e3a5f;font-size:18px}
+.add-form{display:grid;grid-template-columns:1.5fr 1.5fr 1fr 1fr auto;gap:8px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select,.field textarea{font-size:13px;padding:8px 10px;border:0.5px solid #e2e8f0;border-radius:7px;outline:none;background:white;color:#1e293b;font-family:inherit}
+.field input:focus,.field select:focus{border-color:#1e3a5f}
+.add-btn{padding:8px 18px;border-radius:7px;border:none;background:#1e3a5f;color:white;font-size:13px;cursor:pointer;font-weight:500;height:36px;align-self:end}
+.add-btn:hover{background:#163059}
+.filters{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.filter-btn{font-size:12px;padding:5px 12px;border-radius:99px;border:0.5px solid #e2e8f0;background:white;cursor:pointer;color:#64748b;transition:all .15s}
+.filter-btn:hover{border-color:#1e3a5f;color:#1e3a5f}
+.filter-btn.active{background:#1e3a5f;color:white;border-color:#1e3a5f}
+.search-box{font-size:13px;padding:6px 12px;border:0.5px solid #e2e8f0;border-radius:7px;outline:none;color:#1e293b;margin-left:auto;width:200px}
+.search-box:focus{border-color:#1e3a5f}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:#f8fafc}
+th{padding:.65rem 1rem;text-align:left;font-weight:600;color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #e2e8f0}
+td{padding:.7rem 1rem;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:middle}
+tr:hover td{background:#f8fafc}
+.badge{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:500;display:inline-block}
+.b-applied{background:#eff6ff;color:#1d4ed8}
+.b-interview{background:#fffbeb;color:#b45309}
+.b-offer{background:#f0fdf4;color:#15803d}
+.b-rejected{background:#fef2f2;color:#b91c1c}
+.b-ghosted{background:#f1f5f9;color:#64748b}
+.b-withdrawn{background:#fdf4ff;color:#7e22ce}
+.priority-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.p-high{background:#dc2626}
+.p-mid{background:#d97706}
+.p-low{background:#94a3b8}
+.action-btns{display:flex;gap:6px}
+.icon-btn{background:none;border:none;cursor:pointer;color:#94a3b8;padding:3px;border-radius:5px;font-size:16px;transition:color .15s}
+.icon-btn:hover{color:#1e3a5f}
+.icon-btn.del:hover{color:#dc2626}
+.status-select{font-size:12px;padding:4px 6px;border:0.5px solid #e2e8f0;border-radius:6px;background:white;cursor:pointer;color:#334155}
+.empty-row td{text-align:center;padding:2rem;color:#94a3b8;font-size:14px}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1e3a5f;color:white;padding:.6rem 1.2rem;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100}
+.toast.show{opacity:1}
+.notes-cell{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#64748b}
+.link-btn{color:#2563eb;text-decoration:none;font-size:12px}
+.link-btn:hover{text-decoration:underline}
+@media(max-width:700px){
+  .top-bar{grid-template-columns:repeat(3,1fr)}
+  .add-form{grid-template-columns:1fr 1fr}
+  .add-btn{grid-column:1/-1}
+  .search-box{width:100%;margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1><i class="ti ti-briefcase" style="font-size:18px;vertical-align:-2px;margin-right:6px"></i>Job Application Tracker</h1>
+    <p>Akhil Inturi — Systems Engineer Job Search 2026</p>
+  </div>
+  <button class="export-btn" onclick="exportCSV()"><i class="ti ti-download" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>Export CSV</button>
+</div>
+
+<div class="wrap">
+  <div class="top-bar">
+    <div class="metric m-total"><div class="metric-val" id="m-total">0</div><div class="metric-lbl">Total</div></div>
+    <div class="metric m-applied"><div class="metric-val" id="m-applied">0</div><div class="metric-lbl">Applied</div></div>
+    <div class="metric m-interview"><div class="metric-val" id="m-interview">0</div><div class="metric-lbl">Interviews</div></div>
+    <div class="metric m-offer"><div class="metric-val" id="m-offer">0</div><div class="metric-lbl">Offers</div></div>
+    <div class="metric m-rejected"><div class="metric-val" id="m-rejected">0</div><div class="metric-lbl">Rejected</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><i class="ti ti-plus"></i>Add new application</div>
+    <div class="add-form">
+      <div class="field"><label>Company</label><input id="f-company" placeholder="e.g. Equinix"/></div>
+      <div class="field"><label>Role</label><input id="f-role" placeholder="e.g. Data Center Engineer"/></div>
+      <div class="field"><label>Location</label><input id="f-location" placeholder="e.g. Dallas, TX"/></div>
+      <div class="field"><label>Priority</label>
+        <select id="f-priority">
+          <option value="high">High</option>
+          <option value="mid" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <button class="add-btn" onclick="addApp()"><i class="ti ti-plus" style="font-size:14px;vertical-align:-2px"></i> Add</button>
+    </div>
+    <div style="margin-top:8px">
+      <div class="field"><label>Job URL (optional)</label><input id="f-url" placeholder="https://linkedin.com/jobs/..."/></div>
+    </div>
+    <div style="margin-top:8px">
+      <div class="field"><label>Notes (optional)</label><input id="f-notes" placeholder="Recruiter name, salary range, referral..."/></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><i class="ti ti-list"></i>All applications</div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('applied',this)">Applied</button>
+      <button class="filter-btn" onclick="setFilter('interview',this)">Interview</button>
+      <button class="filter-btn" onclick="setFilter('offer',this)">Offer</button>
+      <button class="filter-btn" onclick="setFilter('rejected',this)">Rejected</button>
+      <button class="filter-btn" onclick="setFilter('ghosted',this)">Ghosted</button>
+      <input class="search-box" id="search" placeholder="Search company or role..." oninput="renderTable()"/>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Location</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Applied</th>
+            <th>Notes</th>
+            <th>Link</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="app-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+
+let apps=load('tracker_apps',[]);
+let filter='all';
+
+const STATUSES=['applied','interview','offer','rejected','ghosted','withdrawn'];
+const BADGE={'applied':'b-applied','interview':'b-interview','offer':'b-offer','rejected':'b-rejected','ghosted':'b-ghosted','withdrawn':'b-withdrawn'};
+const PRIORITY={'high':'<span class="priority-dot p-high"></span>High','mid':'<span class="priority-dot p-mid"></span>Medium','low':'<span class="priority-dot p-low"></span>Low'};
+
+function addApp(){
+  const co=document.getElementById('f-company').value.trim();
+  const ro=document.getElementById('f-role').value.trim();
+  if(!co||!ro){toast('Enter company and role!');return;}
+  apps.unshift({
+    id:Date.now(),
+    company:co,
+    role:ro,
+    location:document.getElementById('f-location').value.trim()||'Remote/TBD',
+    priority:document.getElementById('f-priority').value,
+    status:'applied',
+    date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),
+    notes:document.getElementById('f-notes').value.trim(),
+    url:document.getElementById('f-url').value.trim()
+  });
+  save('tracker_apps',apps);
+  ['f-company','f-role','f-location','f-notes','f-url'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-priority').value='mid';
+  renderTable();
+  updateMetrics();
+  toast('Application added!');
+}
+
+function setFilter(f,btn){
+  filter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function updateStatus(id,val){
+  const app=apps.find(a=>a.id===id);
+  if(app){app.status=val;save('tracker_apps',apps);updateMetrics();renderTable();toast('Status updated!');}
+}
+
+function removeApp(id){
+  if(!confirm('Remove this application?'))return;
+  apps=apps.filter(a=>a.id!==id);
+  save('tracker_apps',apps);
+  renderTable();
+  updateMetrics();
+  toast('Removed.');
+}
+
+function renderTable(){
+  const search=document.getElementById('search').value.toLowerCase();
+  const tbody=document.getElementById('app-tbody');
+  const filtered=apps.filter(a=>{
+    const matchFilter=filter==='all'||a.status===filter;
+    const matchSearch=!search||a.company.toLowerCase().includes(search)||a.role.toLowerCase().includes(search)||a.location.toLowerCase().includes(search);
+    return matchFilter&&matchSearch;
+  });
+  if(!filtered.length){
+    tbody.innerHTML=`<tr class="empty-row"><td colspan="10">No applications found. Start applying! 💪</td></tr>`;
+    return;
+  }
+  tbody.innerHTML=filtered.map((a,i)=>`
+    <tr>
+      <td style="color:#94a3b8;font-size:12px">${i+1}</td>
+      <td style="font-weight:500">${a.company}</td>
+      <td>${a.role}</td>
+      <td style="color:#64748b">${a.location}</td>
+      <td>${PRIORITY[a.priority]||a.priority}</td>
+      <td>
+        <select class="status-select" onchange="updateStatus(${a.id},this.value)">
+          ${STATUSES.map(s=>`<option value="${s}"${a.status===s?' selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}
+        </select>
+      </td>
+      <td style="color:#64748b;font-size:12px">${a.date}</td>
+      <td class="notes-cell" title="${a.notes||''}">${a.notes||'—'}</td>
+      <td>${a.url?`<a class="link-btn" href="${a.url}" target="_blank"><i class="ti ti-external-link" style="font-size:14px"></i></a>`:'—'}</td>
+      <td>
+        <div class="action-btns">
+          <button class="icon-btn del" onclick="removeApp(${a.id})" aria-label="Delete"><i class="ti ti-trash"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function updateMetrics(){
+  document.getElementById('m-total').textContent=apps.length;
+  document.getElementById('m-applied').textContent=apps.filter(a=>a.status==='applied').length;
+  document.getElementById('m-interview').textContent=apps.filter(a=>a.status==='interview').length;
+  document.getElementById('m-offer').textContent=apps.filter(a=>a.status==='offer').length;
+  document.getElementById('m-rejected').textContent=apps.filter(a=>a.status==='rejected').length;
+}
+
+function exportCSV(){
+  if(!apps.length){toast('No applications to export!');return;}
+  const headers=['Company','Role','Location','Priority','Status','Date Applied','Notes','URL'];
+  const rows=apps.map(a=>[a.company,a.role,a.location,a.priority,a.status,a.date,a.notes,a.url].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download='applications.csv';link.click();
+  URL.revokeObjectURL(url);
+  toast('Exported!');
+}
+
+renderTable();
+updateMetrics();
+</script>
+</body>
+</html>
