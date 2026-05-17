@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Akhil — SE Journey Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f1f5f9;color:#1e293b;min-height:100vh}
+.header{background:#1e3a5f;color:white;padding:1.25rem 2rem;position:sticky;top:0;z-index:10}
+.header h1{font-size:1.2rem;font-weight:600}
+.header p{font-size:.8rem;color:#94a3b8;margin-top:2px}
+.wrap{max-width:860px;margin:0 auto;padding:1.5rem 1rem}
+.top-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.metric{background:white;border-radius:10px;border:0.5px solid #e2e8f0;padding:.875rem 1rem;text-align:center}
+.metric-val{font-size:26px;font-weight:600;color:#1e3a5f}
+.metric-lbl{font-size:11px;color:#64748b;margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.section{background:white;border:0.5px solid #e2e8f0;border-radius:12px;padding:1.125rem 1.25rem;margin-bottom:1rem}
+.section-title{font-size:15px;font-weight:600;color:#1e293b;margin-bottom:.875rem;display:flex;align-items:center;gap:8px}
+.section-title i{color:#1e3a5f;font-size:18px}
+.checklist{display:flex;flex-direction:column;gap:8px}
+.check-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;border:0.5px solid #e2e8f0;cursor:pointer;transition:background .15s;user-select:none}
+.check-item:hover{background:#f8fafc}
+.check-item.done{background:#f0fdf4;border-color:#bbf7d0}
+.check-item.done .check-lbl{color:#16a34a;text-decoration:line-through}
+.check-box{width:20px;height:20px;border-radius:5px;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;color:white;font-size:12px}
+.check-item.done .check-box{background:#16a34a;border-color:#16a34a}
+.check-lbl{font-size:14px;color:#334155;flex:1}
+.check-sub{font-size:12px;color:#94a3b8;white-space:nowrap}
+.streak-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.streak-dot{width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#94a3b8;border:0.5px solid #e2e8f0;cursor:default}
+.streak-dot.active{background:#dcfce7;border-color:#86efac;color:#16a34a;font-weight:600}
+.progress-bar-wrap{background:#f1f5f9;border-radius:99px;height:8px;margin:8px 0 4px;overflow:hidden}
+.progress-bar{height:100%;border-radius:99px;background:#1e3a5f;transition:width .4s}
+.phase-label{font-size:12px;color:#64748b}
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.topic{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:0.5px solid #e2e8f0;cursor:pointer;transition:background .15s;user-select:none}
+.topic:hover{background:#f8fafc}
+.topic.done{background:#f0fdf4;border-color:#bbf7d0}
+.topic.done .topic-lbl{color:#16a34a}
+.topic-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid #cbd5e1;flex-shrink:0;transition:all .15s}
+.topic.done .topic-dot{background:#16a34a;border-color:#16a34a}
+.topic-lbl{font-size:13px;color:#334155}
+.app-grid{display:flex;flex-direction:column;gap:6px}
+.app-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:0.5px solid #e2e8f0;font-size:13px}
+.app-company{color:#1e293b;font-weight:500}
+.app-role{font-size:12px;color:#64748b}
+.status-select{font-size:11px;padding:3px 6px;border-radius:6px;border:0.5px solid #e2e8f0;background:white;cursor:pointer}
+.add-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:10px}
+.add-row input{font-size:13px;padding:7px 10px;border:0.5px solid #e2e8f0;border-radius:7px;outline:none;background:white;color:#1e293b}
+.add-row input:focus{border-color:#1e3a5f}
+.add-row button{font-size:13px;padding:7px 14px;border-radius:7px;border:0.5px solid #1e3a5f;background:#1e3a5f;color:white;cursor:pointer}
+.add-row button:hover{background:#163059}
+.notes-box{width:100%;min-height:90px;font-size:13px;padding:10px 12px;border-radius:8px;border:0.5px solid #e2e8f0;background:#f8fafc;color:#1e293b;resize:vertical;font-family:inherit;outline:none}
+.notes-box:focus{border-color:#1e3a5f}
+.save-btn{margin-top:8px;font-size:13px;padding:6px 16px;border-radius:7px;border:0.5px solid #1e3a5f;background:#1e3a5f;color:white;cursor:pointer}
+.save-btn:hover{background:#163059}
+.del-btn{background:none;border:none;cursor:pointer;color:#cbd5e1;padding:0 4px;font-size:16px;line-height:1}
+.del-btn:hover{color:#ef4444}
+.empty-msg{font-size:13px;color:#94a3b8;padding:4px 0}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:500}
+.b-applied{background:#eff6ff;color:#1d4ed8}
+.b-interview{background:#fffbeb;color:#b45309}
+.b-offer{background:#f0fdf4;color:#15803d}
+.b-rejected{background:#fef2f2;color:#b91c1c}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1e3a5f;color:white;padding:.6rem 1.2rem;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:600px){
+  .top-bar{grid-template-columns:repeat(2,1fr)}
+  .topic-grid{grid-template-columns:1fr}
+  .add-row{grid-template-columns:1fr 1fr;}.add-row button{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Akhil Inturi — Systems Engineer Journey</h1>
+  <p>Goal: Land SE role by November 2026 · Started May 16, 2026</p>
+</div>
+
+<div class="wrap">
+  <div class="top-bar">
+    <div class="metric"><div class="metric-val" id="streak-count">0</div><div class="metric-lbl">Day streak</div></div>
+    <div class="metric"><div class="metric-val" id="ccna-pct">0%</div><div class="metric-lbl">CCNA progress</div></div>
+    <div class="metric"><div class="metric-val" id="app-count">0</div><div class="metric-lbl">Applications</div></div>
+    <div class="metric"><div class="metric-val" id="days-left">180</div><div class="metric-lbl">Days to goal</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><i class="ti ti-checklist"></i> Today's checklist</div>
+    <div class="checklist">
+      <div class="check-item" data-id="jeremy" onclick="toggleCheck(this)">
+        <div class="check-box"><i class="ti ti-check"></i></div>
+        <span class="check-lbl">Jeremy's IT Lab</span>
+        <span class="check-sub">2:30pm daily</span>
+      </div>
+      <div class="check-item" data-id="subnet" onclick="toggleCheck(this)">
+        <div class="check-box"><i class="ti ti-check"></i></div>
+        <span class="check-lbl">Subnetting practice</span>
+        <span class="check-sub">4:00pm · subnettingpractice.com</span>
+      </div>
+      <div class="check-item" data-id="apply" onclick="toggleCheck(this)">
+        <div class="check-box"><i class="ti ti-check"></i></div>
+        <span class="check-lbl">Send job applications</span>
+        <span class="check-sub">3–5 per day</span>
+      </div>
+      <div class="check-item" data-id="notes" onclick="toggleCheck(this)">
+        <div class="check-box"><i class="ti ti-check"></i></div>
+        <span class="check-lbl">Log what I learned today</span>
+        <span class="check-sub">Come back to Claude</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><i class="ti ti-flame"></i> Study streak — last 30 days</div>
+    <div class="streak-row" id="streak-row"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><i class="ti ti-book"></i> CCNA 200-301 topics</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="ccna-bar" style="width:0%"></div></div>
+    <div class="phase-label" id="ccna-label">0 of 12 topics completed — tap to mark done</div>
+    <div class="topic-grid" id="topic-grid"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><i class="ti ti-send"></i> Job applications</div>
+    <div class="app-grid" id="app-list"></div>
+    <div class="add-row">
+      <input id="app-company" placeholder="Company name"/>
+      <input id="app-role" placeholder="Role title"/>
+      <button onclick="addApp()">Add</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><i class="ti ti-notes"></i> Today's notes</div>
+    <textarea class="notes-box" id="notes-text" placeholder="Write what you studied today. Come back here after Jeremy's IT Lab..."></textarea>
+    <button class="save-btn" onclick="saveNotes()">Save notes</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TOPICS=['Network fundamentals','IP addressing & subnetting','VLANs & trunking','Spanning Tree Protocol','Routing concepts','OSPF','NAT & ACLs','WAN technologies','Wireless networking','Network security','Network automation','IPv6'];
+const DAY_MS=86400000;
+const today=new Date().toDateString();
+const GOAL=new Date('2026-11-16');
+
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+
+let checks=load('checks_'+today,{});
+let streak=load('streak',[]);
+let topics=load('topics',{});
+let apps=load('apps',[]);
+
+function toggleCheck(el){
+  const id=el.dataset.id;
+  const done=!el.classList.contains('done');
+  el.classList.toggle('done',done);
+  checks[id]=done;
+  save('checks_'+today,checks);
+  updateStreak();
+  updateMetrics();
+}
+
+function buildChecklist(){
+  document.querySelectorAll('.check-item').forEach(el=>{
+    if(checks[el.dataset.id]){
+      el.classList.add('done');
+    }
+  });
+}
+
+function buildStreak(){
+  const row=document.getElementById('streak-row');
+  row.innerHTML='';
+  for(let i=29;i>=0;i--){
+    const d=new Date(Date.now()-i*DAY_MS).toDateString();
+    const dot=document.createElement('div');
+    dot.className='streak-dot'+(streak.includes(d)?' active':'');
+    dot.title=d;
+    dot.textContent=new Date(Date.now()-i*DAY_MS).getDate();
+    row.appendChild(dot);
+  }
+}
+
+function updateStreak(){
+  const done=Object.values(checks).filter(Boolean).length;
+  if(done>=3&&!streak.includes(today)){
+    streak.push(today);
+    save('streak',streak);
+    buildStreak();
+    toast('Streak updated! Keep going!');
+  }
+}
+
+function buildTopics(){
+  const grid=document.getElementById('topic-grid');
+  grid.innerHTML='';
+  TOPICS.forEach((t,i)=>{
+    const div=document.createElement('div');
+    div.className='topic'+(topics[i]?' done':'');
+    div.innerHTML=`<div class="topic-dot"></div><span class="topic-lbl">${t}</span>`;
+    div.onclick=()=>{topics[i]=!topics[i];save('topics',topics);buildTopics();updateMetrics();toast(topics[i]?'Topic marked complete!':'Topic unmarked');};
+    grid.appendChild(div);
+  });
+}
+
+function buildApps(){
+  const list=document.getElementById('app-list');
+  list.innerHTML='';
+  if(!apps.length){list.innerHTML='<div class="empty-msg">No applications yet — start applying today!</div>';return;}
+  apps.forEach((a,i)=>{
+    const row=document.createElement('div');
+    row.className='app-row';
+    const cls={applied:'b-applied',interview:'b-interview',offer:'b-offer',rejected:'b-rejected'};
+    row.innerHTML=`
+      <div><div class="app-company">${a.company}</div><div class="app-role">${a.role} · ${a.date}</div></div>
+      <select class="status-select" onchange="updateStatus(${i},this.value)">
+        ${['applied','interview','offer','rejected'].map(s=>`<option value="${s}"${a.status===s?' selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}
+      </select>
+      <button class="del-btn" onclick="removeApp(${i})" aria-label="Remove">&#x2715;</button>`;
+    list.appendChild(row);
+  });
+}
+
+function addApp(){
+  const co=document.getElementById('app-company').value.trim();
+  const ro=document.getElementById('app-role').value.trim();
+  if(!co||!ro)return;
+  apps.push({company:co,role:ro,status:'applied',date:new Date().toLocaleDateString()});
+  save('apps',apps);
+  document.getElementById('app-company').value='';
+  document.getElementById('app-role').value='';
+  buildApps();updateMetrics();toast('Application added!');
+}
+
+function updateStatus(i,v){apps[i].status=v;save('apps',apps);buildApps();toast('Status updated!');}
+function removeApp(i){apps.splice(i,1);save('apps',apps);buildApps();updateMetrics();}
+
+function saveNotes(){
+  save('notes_'+today,document.getElementById('notes-text').value);
+  toast('Notes saved!');
+}
+
+function updateMetrics(){
+  let consecutive=0;
+  for(let i=0;;i++){
+    if(streak.includes(new Date(Date.now()-i*DAY_MS).toDateString()))consecutive++;
+    else break;
+  }
+  document.getElementById('streak-count').textContent=consecutive;
+  const done=Object.values(topics).filter(Boolean).length;
+  const pct=Math.round((done/TOPICS.length)*100);
+  document.getElementById('ccna-pct').textContent=pct+'%';
+  document.getElementById('ccna-bar').style.width=pct+'%';
+  document.getElementById('ccna-label').textContent=done+' of '+TOPICS.length+' topics completed';
+  document.getElementById('app-count').textContent=apps.length;
+  document.getElementById('days-left').textContent=Math.max(0,Math.ceil((GOAL-Date.now())/DAY_MS));
+}
+
+document.getElementById('notes-text').value=load('notes_'+today,'');
+buildChecklist();
+buildStreak();
+buildTopics();
+buildApps();
+updateMetrics();
+</script>
+</body>
+</html>
